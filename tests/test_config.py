@@ -1,3 +1,5 @@
+from datetime import date
+
 from generator.config import ClickHouseSettings, GeneratorSettings
 
 
@@ -11,8 +13,31 @@ def test_generator_defaults() -> None:
     assert settings.retry_max_attempts == 5
     assert settings.retry_base_delay_seconds == 0.5
     assert settings.retry_backoff_factor == 2.0
+    assert settings.history_start_date == date(2025, 1, 1)
+    assert settings.mode == "auto"
+    assert settings.burst_target_rpm == 100_000
+    assert settings.max_per_station_rps == 1.0
     assert "Vladivostok" in settings.city_list
     assert "ios" in settings.device_list
+
+
+def test_burst_interval_matches_target_rpm() -> None:
+    settings = GeneratorSettings(
+        _env_file=None, burst_batch_size=5000, burst_target_rpm=100_000
+    )
+    assert settings.burst_interval_seconds() == 3.0
+
+
+def test_normal_interval_respects_per_station_cap() -> None:
+    settings = GeneratorSettings(
+        _env_file=None,
+        batch_size=100,
+        interval_seconds=0.01,
+        device_instances=100,
+        max_per_station_rps=1.0,
+    )
+    # cap_rps = 100 → min_interval = 1.0
+    assert settings.normal_interval_seconds() == 1.0
 
 
 def test_clickhouse_defaults() -> None:

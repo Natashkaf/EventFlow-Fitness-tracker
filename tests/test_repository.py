@@ -71,3 +71,17 @@ def test_insert_workouts_appends_batches() -> None:
     repo.insert_workouts([_workout(1, 2, at)])
 
     assert len(repo.workouts) == 3
+
+
+def test_earliest_workout_and_ready_flag() -> None:
+    repo = InMemoryRepository()
+    assert repo.earliest_workout() is None
+    assert repo.is_ready() is True
+
+    early = datetime(2025, 1, 1, 0, 0, 0, tzinfo=UTC)
+    late = datetime(2025, 6, 1, 0, 0, 0, tzinfo=UTC)
+    repo.insert_workouts([_workout(1, 1, late), _workout(1, 1, early)])
+    assert repo.earliest_workout() == early
+
+    repo.ready = False
+    assert repo.is_ready() is False

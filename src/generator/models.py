@@ -51,5 +51,5 @@ class Workout:
     steps: int
     workout_type: WorkoutType
     is_anomaly: bool
-    distance: float
+    distance_m: float
     anomaly_kind: str

@@ -3,9 +3,9 @@
 import random
 from datetime import UTC, datetime
 
-from generator.generation.catalog import CityCatalog, DeviceCatalog
+from generator.generation import CityCatalog, DeviceCatalog
 from generator.generation.anomalies import AnomalyPolicy
-from generator.generation.fitness import BatchGenerator
+from generator.generation import BatchGenerator
 from generator.models import WorkoutType
 
 

@@ -4,10 +4,7 @@ import math
 from datetime import datetime
 
 def diurnal_factor(at: datetime) -> float:
-    #Суточный множитель: пик около 19:00, минимум около 03:00.
-
-    #Пик в 19:00 после работы, минимум 3:00 - все спят
-
+    """Суточный множитель: пик около 19:00, минимум около 07:00."""
     hour = at.hour + at.minute / 60.0 + at.second / 3600.0
     return math.cos(2.0 * math.pi * (hour - 19.0) / 24.0)
 

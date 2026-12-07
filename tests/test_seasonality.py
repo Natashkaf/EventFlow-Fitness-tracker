@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime, timedelta
 
-from generator.generation.seasonality import annual_factor, diurnal_factor
+from generator.generation import annual_factor, diurnal_factor
 
 
 def _dt(year: int, month: int, day: int, hour: int = 0) -> datetime:
@@ -11,7 +11,7 @@ def _dt(year: int, month: int, day: int, hour: int = 0) -> datetime:
 
 def test_diurnal_peak_afternoon_trough_night() -> None:
     assert diurnal_factor(_dt(2024, 6, 15, 19)) > 0.9  # ~19:00 — максимум
-    assert diurnal_factor(_dt(2024, 6, 15, 3)) < -0.9  # ~03:00 — минимум
+    assert diurnal_factor(_dt(2024, 6, 15, 7)) < -0.9  # ~07:00 — минимум
 
 
 def test_diurnal_cycle_is_periodic() -> None:

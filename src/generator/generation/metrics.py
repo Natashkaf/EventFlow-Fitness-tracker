@@ -45,15 +45,15 @@ class StepsSampler(MetricSampler):
         base = self._profile.mean_steps * hours
 
         noise = rng.gauss(0.0, self._profile.steps_amplitude)
-        return round(base + noise, 0)
+        return round(max(0.0, base + noise), 0)
 
 
 class HeartRateSampler(MetricSampler):
     """Пульс зависит от типа тренировки и времени суток."""
 
-    def __init__(self, profile: DeviceProfile) -> None:
+    def __init__(self, profile: DeviceProfile, noise_std: float = 5.0) -> None:
         self._profile = profile
-
+        self._noise_std = noise_std
 
     def sample(self, ctx: WorkoutContext, rng: random.Random) -> float:
         # HIIT и бег дают пульс выше, йога — ниже
@@ -66,11 +66,12 @@ class HeartRateSampler(MetricSampler):
         }.get(ctx.workout_type, 1.0)
 
         base = (
-                       self._profile.mean_heart_rate
-                       + self._profile.heart_rate_amplitude * diurnal_factor(ctx.at)
-               ) * type_factor
+            self._profile.mean_heart_rate
+            + self._profile.heart_rate_amplitude * diurnal_factor(ctx.at)
+            + self._profile.heart_rate_amplitude * 0.6 * annual_factor(ctx.at)
+        ) * type_factor
 
-        return round(base + rng.gauss(0.0, self._noise_std), 0)
+        return round(_clamp(base + rng.gauss(0.0, self._noise_std), 40.0, 220.0), 0)
 
 
 class CaloriesSampler(MetricSampler):
