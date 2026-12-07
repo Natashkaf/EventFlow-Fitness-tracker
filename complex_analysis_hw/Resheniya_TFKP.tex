@@ -1,0 +1,444 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[russian]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{setspace}
+
+\geometry{left=2.5cm,right=1.5cm,top=2cm,bottom=2cm}
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0.2em}
+
+\DeclareMathOperator{\Arcch}{Arcch}
+\DeclareMathOperator{\Ln}{Ln}
+\DeclareMathOperator{\Log}{Log}
+\DeclareMathOperator{\Arg}{Arg}
+
+\begin{document}
+\def\ch{\operatorname{ch}}
+\def\sh{\operatorname{sh}}
+
+\begin{center}
+\textbf{ИДЗ №1 Еловская Наталья}
+\end{center}
+
+\vspace{1em}
+
+\noindent\textbf{№1.} Найти все значения корня $\sqrt[3]{8}$.
+
+Запишем число в тригонометрической форме:
+\[
+8 = 8\bigl(\cos(2\pi k) + i\sin(2\pi k)\bigr), \quad k\in\mathbb{Z}.
+\]
+По формуле корня (Муавра):
+\[
+\sqrt[3]{8} = 2\left(\cos\frac{2\pi k}{3} + i\sin\frac{2\pi k}{3}\right), \quad k=0,1,2.
+\]
+\begin{itemize}[leftmargin=2cm]
+\item $k=0$: \quad $w_0 = 2$;
+\item $k=1$: \quad $w_1 = 2\bigl(-\tfrac12 + i\tfrac{\sqrt3}{2}\bigr) = -1 + i\sqrt3$;
+\item $k=2$: \quad $w_2 = 2\bigl(-\tfrac12 - i\tfrac{\sqrt3}{2}\bigr) = -1 - i\sqrt3$.
+\end{itemize}
+
+\noindent\textbf{Ответ:} $2$;\quad $-1+i\sqrt3$;\quad $-1-i\sqrt3$.
+
+\vspace{1em}
+
+\noindent\textbf{№2.} Представить в алгебраической форме $\ch(1-\pi i)$.
+
+Используем формулу
+\[
+\ch(x+iy) = \ch x\cdot\cos y - i\cdot\sh x\cdot\sin y.
+\]
+Здесь $x=1$, $y=-\pi$:
+\[
+\cos(-\pi)=-1,\quad \sin(-\pi)=0,
+\]
+\[
+\ch(1-\pi i) = \ch1\cdot(-1) - i\cdot\sh1\cdot 0 = -\ch1.
+\]
+Проверка через определение:
+\[
+e^{1-\pi i}=-e,\quad e^{-(1-\pi i)}=-\frac1e,
+\quad
+\ch(1-\pi i)=\frac{-e-e^{-1}}{2}=-\ch1.
+\]
+
+\noindent\textbf{Ответ:} $-\ch1$.
+
+\vspace{1em}
+
+\noindent\textbf{№3.} Представить в алгебраической форме $\Arcch(3i)$.
+
+По определению
+\[
+\Arcch w = \Ln\bigl(w+\sqrt{w^2-1}\bigr).
+\]
+\[
+w=3i \Rightarrow w^2-1=-10 \Rightarrow \sqrt{-10}=\pm i\sqrt{10}.
+\]
+Первая ветвь: $\sqrt{-10}=i\sqrt{10}$,
+\[
+3i+i\sqrt{10}=i(3+\sqrt{10}),
+\quad
+\Ln=\ln(3+\sqrt{10})+i\bigl(\tfrac\pi2+2\pi k\bigr),\ k\in\mathbb{Z}.
+\]
+Вторая ветвь: $\sqrt{-10}=-i\sqrt{10}$,
+\[
+3i-i\sqrt{10}=i(3-\sqrt{10})=-i(\sqrt{10}-3),
+\]
+и так как $(3+\sqrt{10})(\sqrt{10}-3)=1$, то $\ln(\sqrt{10}-3)=-\ln(3+\sqrt{10})$,
+\[
+\Ln=-\ln(3+\sqrt{10})+i\bigl(-\tfrac\pi2+2\pi k\bigr),\ k\in\mathbb{Z}.
+\]
+Проверка: $\ch(\alpha+i\pi/2)=i\sh\alpha$; при $\alpha=\operatorname{Arsh}3=\ln(3+\sqrt{10})$ получаем $3i$.
+
+\noindent\textbf{Ответ:}
+$\ln(3+\sqrt{10})+i(\pi/2+2\pi k)$ и $-\ln(3+\sqrt{10})+i(-\pi/2+2\pi k)$, $k\in\mathbb{Z}$.
+
+\vspace{1em}
+
+\noindent\textbf{№4.} Представить в алгебраической форме $(-i)^{2i}$.
+
+По определению $a^b=\exp(b\cdot\Log a)$:
+\[
+-i=e^{i(-\pi/2+2\pi k)},\quad
+\Log(-i)=i\bigl(-\tfrac\pi2+2\pi k\bigr),\ k\in\mathbb{Z}.
+\]
+\[
+2i\cdot\Log(-i)=2i\cdot i\bigl(-\tfrac\pi2+2\pi k\bigr)=-2\bigl(-\tfrac\pi2+2\pi k\bigr)=\pi-4\pi k.
+\]
+\[
+(-i)^{2i}=e^{\pi-4\pi k}=e^{\pi(1-4k)},\quad k\in\mathbb{Z}.
+\]
+
+\noindent\textbf{Ответ:} $e^{\pi(1-4k)}$, $k\in\mathbb{Z}$.
+
+\vspace{1em}
+
+\noindent\textbf{№5.} Представить в алгебраической форме $\Ln(e^2)$.
+
+\[
+\Ln z=\ln|z|+i\Arg z,\quad \Arg z=\arg z+2\pi k.
+\]
+\[
+|e^2|=e^2,\quad \Arg(e^2)=2\pi k,
+\quad
+\Ln(e^2)=2+2\pi i k,\quad k\in\mathbb{Z}.
+\]
+Главное значение: $\ln(e^2)=2$.
+
+\noindent\textbf{Ответ:} $2+2\pi i k$, $k\in\mathbb{Z}$.
+
+\vspace{1em}
+
+\noindent\textbf{№6.} Вычертить область, заданную неравенствами
+\[
+|z-1|>1,\quad -1<\Im z<0,\quad 0\le\Re z<3.
+\]
+\begin{enumerate}[leftmargin=1.5cm]
+\item $|z-1|>1$ --- внешность круга с центром $1$ и радиусом $1$ (окружность не входит);
+\item $-1<\Im z<0$ --- открытая горизонтальная полоса;
+\item $0\le\Re z<3$ --- полуоткрытая вертикальная полоса ($x=0$ входит, $x=3$ --- нет).
+\end{enumerate}
+Область $D$ --- пересечение: часть полосы $0\le x<3$, $-1<y<0$ вне круга $(x-1)^2+y^2\le1$.
+Окружность касается прямой $y=-1$ в точке $(1,-1)$.
+
+\begin{center}
+\includegraphics[width=0.85\textwidth]{region_task6.png}
+\end{center}
+
+\noindent\textbf{Ответ:} см.\ чертёж.
+
+\vspace{1em}
+
+\noindent\textbf{№7.} Определить вид пути
+\[
+z=2e^{2it}-\frac{1}{e^{2it}}.
+\]
+Раскроем по Эйлеру:
+\[
+e^{2it}=\cos2t+i\sin2t,\quad
+e^{-2it}=\cos2t-i\sin2t,
+\]
+\[
+z=2(\cos2t+i\sin2t)-(\cos2t-i\sin2t)=\cos2t+3i\sin2t.
+\]
+Следовательно,
+\[
+\begin{cases}
+x=\cos2t,\\
+y=3\sin2t,
+\end{cases}
+\qquad\Rightarrow\qquad
+x^2+\frac{y^2}{9}=1.
+\]
+Путь --- эллипс. Он замкнут (период по $t$ равен $\pi$), ограничен ($|z|\le3$), через точку $\infty$ не проходит.
+
+\begin{center}
+\includegraphics[width=0.55\textwidth]{ellipse_task7.png}
+\end{center}
+
+\noindent\textbf{Ответ:} эллипс $x^2+y^2/9=1$; через $\infty$ не проходит.
+
+\vspace{1em}
+
+\noindent\textbf{№8.} Восстановить голоморфную функцию $f(z)$ по
+\[
+v=2xy-2y,\quad f(0)=1.
+\]
+\[
+v=2y(x-1).
+\]
+Условия Коши--Римана: $u_x=v_y$, $u_y=-v_x$.
+\[
+v_y=2x-2,\quad v_x=2y.
+\]
+\[
+u_x=2x-2 \Rightarrow u=x^2-2x+g(y),
+\]
+\[
+u_y=g'(y)=-2y \Rightarrow g(y)=-y^2+C,
+\quad
+u=x^2-2x-y^2+C.
+\]
+\[
+f=u+iv=(x^2-y^2+2ixy)-2(x+iy)+C=z^2-2z+C.
+\]
+Из $f(0)=1$ получаем $C=1$, значит
+\[
+f(z)=z^2-2z+1=(z-1)^2.
+\]
+
+\noindent\textbf{Ответ:} $f(z)=(z-1)^2$.
+
+\vspace{1em}
+
+\noindent\textbf{№9.} Вычислить интеграл
+\[
+\int_L |z|\,z\,dz,\qquad
+L=\{z:\,|z|=4,\ \Re z\ge0\}.
+\]
+$L$ --- правая полуокружность радиуса $4$. Параметризация:
+\[
+z=4e^{it},\quad t\in[-\pi/2,\pi/2],\quad
+dz=4ie^{it}\,dt,\quad |z|=4.
+\]
+\[
+|z|\,z\,dz=4\cdot4e^{it}\cdot4ie^{it}\,dt=64i\,e^{2it}\,dt.
+\]
+\[
+\int_L=\int_{-\pi/2}^{\pi/2}64i\,e^{2it}\,dt
+=32\,e^{2it}\Big|_{-\pi/2}^{\pi/2}
+=32\bigl(e^{i\pi}-e^{-i\pi}\bigr)=32(-1-(-1))=0.
+\]
+
+\noindent\textbf{Ответ:} $0$.
+
+\vspace{1em}
+
+\noindent\textbf{№10.} Найти радиус сходимости ряда
+\[
+\sum_{n=1}^{\infty}(1+i^n)(2^{n^2}+i)\,z^{n^2}.
+\]
+Ряд лакунарный: ненулевые коэффициенты только при степенях $n^2$.
+По формуле Коши--Адамара
+\[
+\frac1R=\limsup_{m\to\infty}|a_m|^{1/m}.
+\]
+При $m=n^2$ (и $1+i^n\neq0$, т.е.\ $n\not\equiv2\pmod4$):
+\[
+|a_{n^2}|^{1/n^2}=|1+i^n|^{1/n^2}\cdot|2^{n^2}+i|^{1/n^2}.
+\]
+Так как $1\le|1+i^n|\le\sqrt5$, то $|1+i^n|^{1/n^2}\to1$, а
+\[
+|2^{n^2}+i|^{1/n^2}=2\cdot|1+i\,2^{-n^2}|^{1/n^2}\to2.
+\]
+Следовательно, $\limsup=2$, откуда $R=1/2$.
+
+\noindent\textbf{Ответ:} $R=\dfrac12$.
+
+\vspace{1em}
+
+\noindent\textbf{№11.} Найти лорановские разложения функции
+\[
+f(z)=\frac{z+2}{z+z^2-2z^3}
+\]
+в $0$ и в $\infty$.
+
+Разложим знаменатель:
+\[
+z+z^2-2z^3=z(1+z-2z^2)=z(1+2z)(1-z).
+\]
+Полюсы: $z=0$, $z=-1/2$, $z=1$. Разложение на простейшие дроби:
+\[
+f(z)=\frac{A}{z}+\frac{B}{1+2z}+\frac{C}{1-z}.
+\]
+При $z=0$: $A=2$; при $z=1$: $C=1$; при $z=-1/2$: $B=-2$.
+\[
+f(z)=\frac2z-\frac{2}{1+2z}+\frac{1}{1-z}.
+\]
+
+\textbf{Разложение в $0$} (кольцо $0<|z|<1/2$):
+\[
+\frac{1}{1+2z}=\sum_{n=0}^{\infty}(-1)^n2^n z^n,\quad |z|<1/2,
+\]
+\[
+\frac{1}{1-z}=\sum_{n=0}^{\infty}z^n,\quad |z|<1,
+\]
+\[
+f(z)=\frac2z+\sum_{n=0}^{\infty}\bigl[1-(-1)^n2^{n+1}\bigr]z^n,\qquad 0<|z|<1/2.
+\]
+
+\textbf{Разложение в $\infty$} (область $|z|>1$):
+\[
+\frac{1}{1-z}=-\sum_{n=1}^{\infty}z^{-n},\quad |z|>1,
+\]
+\[
+-\frac{2}{1+2z}=-\sum_{n=0}^{\infty}(-1)^n2^{-n}z^{-n-1},\quad |z|>1/2.
+\]
+\[
+f(z)=2z^{-1}-\sum_{n=0}^{\infty}(-1)^n2^{-n}z^{-n-1}-\sum_{n=1}^{\infty}z^{-n},\qquad |z|>1.
+\]
+Коэффициент при $z^{-1}$ равен $0$; для $m\ge2$:
+\[
+f(z)=-\sum_{m=2}^{\infty}\bigl[1+(-1)^{m-1}2^{1-m}\bigr]z^{-m},\qquad |z|>1.
+\]
+
+\noindent\textbf{Ответ:} см.\ разложения выше.
+
+\vspace{1em}
+
+\noindent\textbf{№12.} Найти все лорановские разложения функции
+\[
+f(z)=\frac{z-2}{(z+1)(z-3)}
+\]
+по степеням $z-z_0$, где $z_0=3+i$.
+
+Простейшие дроби:
+\[
+f(z)=\frac{3}{4(z+1)}+\frac{1}{4(z-3)}.
+\]
+Положим $w=z-z_0=z-(3+i)$. Тогда
+\[
+z+1=w+4+i,\quad z-3=w+i,
+\quad
+f=\frac{3}{4(w+4+i)}+\frac{1}{4(w+i)}.
+\]
+Расстояния от $z_0$ до полюсов:
+\[
+|z_0+1|=|4+i|=\sqrt{17},\qquad |z_0-3|=1.
+\]
+Три области разложения: $|w|<1$;\quad $1<|w|<\sqrt{17}$;\quad $|w|>\sqrt{17}$.
+
+\begin{center}
+\includegraphics[width=0.65\textwidth]{rings_task12.png}
+\end{center}
+
+\textbf{1)} $|w|<1$:
+\[
+\frac{1}{w+i}=\frac1i\cdot\frac{1}{1+w/i}=-i\sum_{n=0}^{\infty}(-1)^n\Bigl(\frac{w}{i}\Bigr)^n,
+\]
+\[
+\frac{1}{w+4+i}=\frac{1}{4+i}\sum_{n=0}^{\infty}(-1)^n\frac{w^n}{(4+i)^n},
+\]
+\[
+f=\sum_{n=0}^{\infty}\Biggl[
+\frac{3(-1)^n}{4(4+i)^{n+1}}+\frac{(-1)^n}{4}\,i^{-n-1}
+\Biggr]w^n.
+\]
+
+\textbf{2)} $1<|w|<\sqrt{17}$:
+\[
+\frac{1}{w+i}=\frac1w\cdot\frac{1}{1+i/w}=\sum_{n=0}^{\infty}(-1)^n i^n w^{-n-1},
+\]
+\[
+f=\frac34\sum_{n=0}^{\infty}(-1)^n\frac{w^n}{(4+i)^{n+1}}
++\frac14\sum_{n=0}^{\infty}(-1)^n i^n w^{-n-1}.
+\]
+
+\textbf{3)} $|w|>\sqrt{17}$:
+\[
+\frac{1}{w+4+i}=\sum_{n=0}^{\infty}(-1)^n(4+i)^n w^{-n-1},
+\]
+\[
+f=\sum_{n=0}^{\infty}(-1)^n\Biggl[\frac34(4+i)^n+\frac14 i^n\Biggr]w^{-n-1}.
+\]
+
+\noindent\textbf{Ответ:} три разложения в указанных областях.
+
+\vspace{1em}
+
+\noindent\textbf{№13.} Разложить функцию
+\[
+z^2\sin\Bigl(\pi\frac{z+1}{z}\Bigr)
+\]
+в ряд Лорана в окрестности точки $z_0=0$.
+
+\[
+\pi\frac{z+1}{z}=\pi+\frac\pi z,
+\quad
+\sin\Bigl(\pi+\frac\pi z\Bigr)=-\sin\frac\pi z,
+\quad
+f(z)=-z^2\sin\frac\pi z.
+\]
+\[
+\sin w=\sum_{k=0}^{\infty}(-1)^k\frac{w^{2k+1}}{(2k+1)!},
+\quad
+\sin\frac\pi z=\sum_{k=0}^{\infty}(-1)^k\frac{\pi^{2k+1}}{(2k+1)!}\,z^{-(2k+1)}.
+\]
+\[
+f(z)=\sum_{k=0}^{\infty}(-1)^{k+1}\frac{\pi^{2k+1}}{(2k+1)!}\,z^{1-2k},\qquad 0<|z|<\infty.
+\]
+Бесконечно много отрицательных степеней $\Rightarrow$ существенно особая точка $z=0$.
+
+\noindent\textbf{Ответ:}
+$\displaystyle\sum_{k=0}^{\infty}(-1)^{k+1}\dfrac{\pi^{2k+1}}{(2k+1)!}\,z^{1-2k}$.
+
+\vspace{1em}
+
+\noindent\textbf{№14.} Определить тип особой точки $z=0$ для функции
+\[
+f(z)=\frac{\sin8z-6z}{\cos z-1+\frac{z^2}{2}}.
+\]
+Разложения Тейлора:
+\[
+\sin8z-6z=2z-\frac{256}{3}z^3+\frac{4096}{15}z^5-\ldots
+\]
+--- нуль числителя порядка $1$;
+\[
+\cos z-1+\frac{z^2}{2}=\frac{z^4}{24}-\frac{z^6}{720}+\ldots
+\]
+--- нуль знаменателя порядка $4$.
+Порядок полюса: $4-1=3$. Главная часть: $f(z)=48/z^3+\ldots$
+
+\noindent\textbf{Ответ:} полюс $3$-го порядка.
+
+\vspace{1em}
+
+\noindent\textbf{№15.} Для функции
+\[
+f(z)=\frac{e^{1/z}}{(e^z-1)(1-z)^3}
+\]
+найти все изолированные особые точки и определить их тип.
+
+\textbf{1)} $z=0$: функция $e^{1/z}$ имеет существенную особенность; $1/(e^z-1)$ --- простой полюс; $(1-z)^3\neq0$. Итог: \emph{существенно особая точка}.
+
+\textbf{2)} $z=2\pi i n$, $n\in\mathbb{Z}$, $n\neq0$: простые нули $e^z-1$; $e^{1/z}$ голоморфна и $\neq0$; $(1-z)^3\neq0$. Итог: \emph{простые полюсы}.
+
+\textbf{3)} $z=1$: множитель $(1-z)^3$ даёт нуль порядка $3$ в знаменателе; $e-1\neq0$. Итог: \emph{полюс $3$-го порядка}.
+
+\textbf{4)} $z=\infty$: полюсы $2\pi i n$ накапливаются на бесконечности $\Rightarrow$ $\infty$ --- \emph{неизолированная} особая точка.
+
+\noindent\textbf{Ответ:}
+$z=0$ --- существенно особая;
+$z=1$ --- полюс $3$-го порядка;
+$z=2\pi i n$ ($n\neq0$) --- простые полюсы;
+$\infty$ --- неизолированная.
+
+\end{document}
