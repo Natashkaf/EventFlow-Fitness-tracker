@@ -68,6 +68,7 @@ services:
   superset:
     build: ./superset
     container_name: superset
+    entrypoint: ["bash", "/app/superset-entrypoint.sh"]
     ports:
       - "8088:8088"
     depends_on:
