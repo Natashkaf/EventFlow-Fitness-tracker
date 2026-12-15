@@ -1,0 +1,19 @@
+[project]
+name = "eventflow-fitness-tracker"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "natas", email = "natasaelovskaa9@gmial.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "clickhouse-connect>=1.9.0",
+    "numpy>=2.5.3",
+    "pydantic>=2.13.5",
+    "pydantic-settings>=2.15.0",
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+eventflow-fitness-tracker = "eventflow_fitness_tracker:main"

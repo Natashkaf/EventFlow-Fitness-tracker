@@ -45,10 +45,21 @@ class WorkoutGenerator:
         return self._device
 
     def generate(self, at: datetime) -> Workout:
-        anomaly = self._anomaly_policy.decide()
         rng = self._rng
-
-        workout_type = rng.choice(list(WorkoutType))
+        # Неравномерный спрос по типам (иначе все столбцы на графике одинаковые).
+        types = list(WorkoutType)
+        weights = [3.0, 2.2, 1.3, 2.0, 1.6, 1.9]  # running…hiit
+        workout_type = rng.choices(types, weights=weights, k=1)[0]
+        # HIIT/бег чаще «срывают» сенсор, йога — реже.
+        anom_mult = {
+            WorkoutType.HIIT: 1.9,
+            WorkoutType.RUNNING: 1.5,
+            WorkoutType.CYCLING: 1.1,
+            WorkoutType.STRENGTH: 1.0,
+            WorkoutType.SWIMMING: 0.85,
+            WorkoutType.YOGA: 0.45,
+        }[workout_type]
+        anomaly = self._anomaly_policy.decide(probability_mult=anom_mult)
         # Устройство «живёт» в одном городе — иначе фильтр Город не меняет KPI.
         city = self._home_city
 
@@ -60,6 +71,15 @@ class WorkoutGenerator:
         steps = self._apply_steps_anomaly(self._steps.sample(ctx, rng), anomaly)
         heart_rate = self._apply_heart_rate_anomaly(self._heart_rate.sample(ctx, rng), anomaly)
         calories = self._apply_calories_anomaly(self._calories.sample(ctx, rng), anomaly)
+        # Климат/ритм города слегка меняет ккал/мин (для графика интенсивности).
+        city_kcal = {
+            "Moscow": 1.06,
+            "Kazan": 1.0,
+            "Sochi": 0.9,
+            "Irkutsk": 1.12,
+            "Vladivostok": 0.95,
+        }.get(city.name if city else "", 1.0)
+        calories = round(calories * city_kcal, 1)
 
         if workout_type in (WorkoutType.RUNNING, WorkoutType.CYCLING, WorkoutType.SWIMMING):
             speed = {

@@ -56,7 +56,9 @@ services:
       GENERATOR_DEVICE_INSTANCES: "1200"
       GENERATOR_ONLINE_PROBABILITY: "0.62"
       GENERATOR_HISTORY_START: "2025-01-01"
-      GENERATOR_MODE: auto
+      # normal — без стартового burst (иначе после каждого restart снова «игла» на графиках).
+      # Для демо нагрузки: GENERATOR_MODE=auto или burst.
+      GENERATOR_MODE: normal
       GENERATOR_BURST_BATCH_SIZE: "5000"
       GENERATOR_BURST_TARGET_RPM: "100000"
       GENERATOR_BURST_DURATION_SECONDS: "60"
@@ -68,6 +70,7 @@ services:
   superset:
     build: ./superset
     container_name: superset
+    entrypoint: ["bash", "/app/superset-entrypoint.sh"]
     ports:
       - "8088:8088"
     depends_on:
@@ -118,6 +121,29 @@ services:
       SUPERSET_WAIT_SLEEP: "2"
     entrypoint: ["python3", "/app/bootstrap.py"]
     restart: "on-failure"
+
+  jupyter:
+    image: jupyter/scipy-notebook:python-3.11
+    container_name: jupyter
+    ports:
+      - "8888:8888"
+    environment:
+      CLICKHOUSE_HOST: clickhouse
+      CLICKHOUSE_PORT: "8123"
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: clickhouse
+      CLICKHOUSE_DATABASE: fitness
+      # Фиксированный токен (в UI: Password or token)
+      JUPYTER_TOKEN: fitness
+    volumes:
+      - ./notebooks:/home/jovyan/work
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    command:
+      - bash
+      - -lc
+      - pip install --quiet clickhouse-connect && start-notebook.sh
 
 volumes:
   clickhouse_data:

@@ -8,6 +8,7 @@ from datetime import UTC, datetime, timedelta
 
 from generator.config import Settings
 from generator.generation.fitness import BatchGenerator
+from generator.generation.seasonality import diurnal_factor
 from generator.models import Workout
 from generator.repository.base import Repository
 from generator.retry import RetryError, RetryPolicy
@@ -16,8 +17,8 @@ Clock = Callable[[], datetime]
 
 logger = logging.getLogger(__name__)
 
-# Часы суток для суточных графиков (ритм / heatmap).
-_HISTORY_HOURS = (0, 4, 8, 12, 16, 20)
+# Все 24 часа: diurnal_factor даёт ночь реже, день/вечер чаще.
+_HISTORY_HOURS = tuple(range(24))
 
 
 def utc_now() -> datetime:
@@ -182,11 +183,14 @@ class GeneratorService:
         per_stamp = gen.history_batch_size
         total = 0
         day = start
-        # каждый 2-й день × 6 часов — баланс объёма и покрытия месяцев/часов
+        # каждый 2-й день × 24 часа — покрытие суток без дыр на часовом графике
         while day.date() < now.date() and not self._stop_event.is_set():
             for hour in _HISTORY_HOURS:
                 at = day.replace(hour=hour, minute=0, second=0, microsecond=0)
-                batch = self._batch_generator.generate_batch(at, per_stamp)
+                # [-1;1] → [0.35;1.0]: ночь реже, день/вечер чаще
+                mult = 0.35 + 0.325 * (diurnal_factor(at) + 1.0)
+                n = max(2, int(per_stamp * mult * 0.55))
+                batch = self._batch_generator.generate_batch(at, n)
                 self._retry.execute(
                     lambda b=batch: self._repository.insert_workouts(b)
                 )
@@ -203,7 +207,7 @@ class GeneratorService:
     def _backfill_recent_days(self) -> None:
         """Плотный ряд за последние 16 суток (каждый день) для дневных графиков.
 
-        Годовая история сидится через день × 6 часов — на графике «по дням»
+        Годовая история сидится через день — на графике «по дням»
         получаются дыры. Здесь дозаполняем недавние даты, пропуская сутки,
         которые уже достаточно плотные (live или прошлый backfill).
         """
@@ -229,7 +233,9 @@ class GeneratorService:
                 continue
             for hour in _HISTORY_HOURS:
                 at = day.replace(hour=hour)
-                batch = self._batch_generator.generate_batch(at, per_stamp)
+                mult = 0.35 + 0.325 * (diurnal_factor(at) + 1.0)
+                n = max(2, int(per_stamp * mult * 0.55))
+                batch = self._batch_generator.generate_batch(at, n)
                 self._retry.execute(
                     lambda b=batch: self._repository.insert_workouts(b)
                 )

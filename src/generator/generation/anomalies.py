@@ -21,7 +21,8 @@ class AnomalyPolicy:
     def strength(self) -> float:
         return self._strength
 
-    def decide(self) -> AnomalyKind | None:
-        if self._rng.random() >= self._probability:
+    def decide(self, probability_mult: float = 1.0) -> AnomalyKind | None:
+        p = min(1.0, max(0.0, self._probability * probability_mult))
+        if self._rng.random() >= p:
             return None
         return self._rng.choice(list(AnomalyKind))
