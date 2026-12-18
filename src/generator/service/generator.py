@@ -354,6 +354,7 @@ def build_service(
         base_delay=settings.generator.retry_base_delay_seconds,
         max_delay=settings.generator.retry_max_delay_seconds,
         backoff_factor=settings.generator.retry_backoff_factor,
+        seed=settings.generator.seed,
     )
     return GeneratorService(
         settings=settings,

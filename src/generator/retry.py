@@ -26,6 +26,7 @@ class RetryPolicy:
         backoff_factor: float = 2.0,
         jitter: float = 0.1,
         sleep: Callable[[float], None] = time.sleep,
+        seed: int | None = None,
     ) -> None:
         self._max_attempts = max_attempts
         self._base_delay = base_delay
@@ -33,6 +34,7 @@ class RetryPolicy:
         self._backoff_factor = backoff_factor
         self._jitter = jitter
         self._sleep = sleep
+        self._rng = random.Random(seed)
 
     def execute(self, fn: Callable[[], T]) -> T:
         attempt = 0
@@ -58,4 +60,4 @@ class RetryPolicy:
     def _backoff_delay(self, attempt: int) -> float:
         base = self._base_delay * (self._backoff_factor ** (attempt - 1))
         capped = min(base, self._max_delay)
-        return capped * (1.0 + random.uniform(-self._jitter, self._jitter))
+        return capped * (1.0 + self._rng.uniform(-self._jitter, self._jitter))

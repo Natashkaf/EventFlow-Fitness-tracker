@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import argparse
 import logging
-import random
 import signal
 import threading
 from collections.abc import Sequence
@@ -156,7 +155,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     anomaly_policy = AnomalyPolicy(
         probability=settings.generator.anomaly_probability,
         strength=settings.generator.anomaly_strength,
-        rng=random.Random(settings.generator.seed),
+        seed=settings.generator.seed,
     )
     batch_generator = BatchGenerator(
         device_catalog,
