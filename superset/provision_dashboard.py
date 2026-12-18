@@ -723,13 +723,12 @@ def main():
         "header_font_size": 0.4, "subheader_font_size": 0.15,
     })
 
-    # Категориальная ось YYYY-MM-DD — ECharts подписывает каждый день (не smart_date).
+    # Дата как YYYY-MM-DD — иначе '%d.%m' ставит 30.11 после 12.12.
     add("Тренировок по дням (14 дней), шт", "echarts_timeseries_line", mv_read, {
         "datasource": f"{mv_read}__table", "viz_type": "echarts_timeseries_line",
         "time_range": "No filter", "granularity_sqla": "ts",
-        # Короткий формат — подписи не слипаются в узкой/низкой плитке.
         "x_axis": axis_dim(
-            "formatDateTime(toStartOfDay(ts), '%d.%m')", "день"
+            "formatDateTime(toStartOfDay(ts), '%Y-%m-%d')", "день"
         ),
         "metrics": [simple_metric("n", "SUM", "тренировок, шт")],
         "groupby": ["city"],
@@ -738,10 +737,10 @@ def main():
             {
                 "expressionType": "SQL",
                 "clause": "WHERE",
-                # 14 суток до live-окна. Burst/live пишут в «сейчас» несколько дней
+                # 14 закрытых суток до вчера (без live/сегодня).
                 "sqlExpression": (
-                    "ts >= toStartOfDay(now('UTC')) - INTERVAL 17 DAY "
-                    "AND ts < toStartOfDay(now('UTC')) - INTERVAL 3 DAY"
+                    "ts >= toStartOfDay(now('UTC')) - INTERVAL 15 DAY "
+                    "AND ts < toStartOfDay(now('UTC')) - INTERVAL 1 DAY"
                 ),
             },
         ],
@@ -756,22 +755,37 @@ def main():
     # Не SUM калорий (миллиарды), а средний расход на тренировку.
     add("Средние калории за тренировку по городам", "echarts_timeseries_line", mv_read, {
         "datasource": f"{mv_read}__table", "viz_type": "echarts_timeseries_line",
-        "time_range": "now - 7 days : now", "granularity_sqla": "ts", "time_grain_sqla": "P1D",
-        "x_axis": "ts",
+        "time_range": "No filter", "granularity_sqla": "ts",
+        "x_axis": axis_dim(
+            "formatDateTime(toStartOfDay(ts), '%Y-%m-%d')", "день"
+        ),
         "metrics": [sql_metric("SUM(sum_calories) / nullIf(SUM(n), 0)", "средние калории за тренировку")],
         "groupby": ["city"],
-        "adhoc_filters": [temporal_filter("ts")], "series_type": "line", "smooth": True,
+        "adhoc_filters": [
+            temporal_filter("ts"),
+            {
+                "expressionType": "SQL",
+                "clause": "WHERE",
+                "sqlExpression": (
+                    "ts >= toStartOfDay(now('UTC')) - INTERVAL 8 DAY "
+                    "AND ts < toStartOfDay(now('UTC'))"
+                ),
+            },
+        ],
+        "series_type": "line", "smooth": True,
         "row_limit": 10000,
         "x_axis_title": "день", "y_axis_title": "ккал за тренировку",
-        **chart_style(legend=True, multi=True),
+        **chart_style(legend=True, multi=True, rotate=30),
         "y_axis_format": ",.0f",
+        "xAxisLabelInterval": 0,
     })
-    # Без текущего месяца: live-генератор заливает «сейчас» миллионами строк,
-    # и ось Y схлопывает историю в плоскую линию у нуля.
+    # Без текущего месяца: live заливает «сейчас» и схлопывает шкалу.
     add("Тренировок по месяцам, шт", "echarts_timeseries_line", workouts_city, {
         "datasource": f"{workouts_city}__table", "viz_type": "echarts_timeseries_line",
-        "time_range": "No filter", "granularity_sqla": "timestamp", "time_grain_sqla": "P1M",
-        "x_axis": "timestamp",
+        "time_range": "No filter", "granularity_sqla": "timestamp",
+        "x_axis": axis_dim(
+            "formatDateTime(toStartOfMonth(timestamp), '%Y-%m')", "месяц"
+        ),
         "metrics": [sql_metric("COUNT(*)", "тренировок, шт")],
         "groupby": ["city"],
         "adhoc_filters": [
@@ -785,12 +799,12 @@ def main():
         "series_type": "line", "smooth": True,
         "marker": True, "markerSize": 6, "show_value": False,
         "row_limit": 10000,
-        "x_axis_title": "месяц (без текущего)", "y_axis_title": "шт",
-        **chart_style(legend=True, multi=True),
-        # Иначе случайный box-zoom схлопывает ось к «верхушке» последнего месяца.
+        "x_axis_title": "месяц", "y_axis_title": "шт",
+        **chart_style(legend=True, multi=True, rotate=30),
         "zoomable": False,
         "truncateYAxis": False,
         "y_axis_bounds": [0, None],
+        "xAxisLabelInterval": 0,
     })
 
     # Один цвет: час уже на оси X; groupby=hour давал «радугу» без понятной легенды.

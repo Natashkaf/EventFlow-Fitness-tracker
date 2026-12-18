@@ -8,8 +8,8 @@ RUN . /app/.venv/bin/activate && \
         "psycopg2-binary>=2.9.9" \
         "clickhouse-connect>=0.8.0"
 
-ENV SUPERSET_SECRET_KEY='REAL_TIME_ANALYTICS_PLATFORM_SUPERSET_SECRET' \
-    SUPERSET_LOAD_EXAMPLES='no' \
+# SUPERSET_SECRET_KEY задаётся из .env через docker-compose (не хардкодить в образе).
+ENV SUPERSET_LOAD_EXAMPLES='no' \
     SUPERSET_CONFIG_PATH=/app/pythonpath/superset_config.py
 
 COPY --chown=superset:superset entrypoint.sh /app/superset-entrypoint.sh

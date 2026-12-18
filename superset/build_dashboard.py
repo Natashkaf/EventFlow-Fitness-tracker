@@ -139,10 +139,10 @@ def build_layout():
     row_ids.append(r1)
     row_kids = []
     for cid, name, w, h in [
-        ("C-KPI-1", "Средняя длительность тренировки, мин", 3, 36),
-        ("C-KPI-2", "Всего тренировок, шт", 3, 36),
-        ("C-KPI-3", "Активных устройств за 24ч, шт", 3, 36),
-        ("C-KPI-4", "Устройств в сети, шт", 3, 36),
+        ("C-KPI-1", "Средняя длительность тренировки, мин", 3, 28),
+        ("C-KPI-2", "Всего тренировок, шт", 3, 28),
+        ("C-KPI-3", "Активных устройств за 24ч, шт", 3, 28),
+        ("C-KPI-4", "Устройств в сети, шт", 3, 28),
     ]:
         coln, cnodes = col(cid, CHARTS[name], w, h)
         rows[f"COLUMN-{cid}"] = coln
@@ -157,7 +157,7 @@ def build_layout():
 
     r2 = "ROW-24H"
     row_ids.append(r2)
-    c, cn = col("C-24H", CHARTS["Тренировок по дням (14 дней), шт"], 12, 70)
+    c, cn = col("C-24H", CHARTS["Тренировок по дням (14 дней), шт"], 12, 48)
     rows["COLUMN-C-24H"] = c
     charts.update(cn)
     rows[r2] = {
@@ -171,8 +171,8 @@ def build_layout():
     row_ids.append(r3)
     kids = []
     for cid, name, w, h in [
-        ("C-CITY", "Средние калории за тренировку по городам", 6, 65),
-        ("C-SEAS", "Тренировок по месяцам, шт", 6, 65),
+        ("C-CITY", "Средние калории за тренировку по городам", 6, 45),
+        ("C-SEAS", "Тренировок по месяцам, шт", 6, 45),
     ]:
         coln, cnodes = col(cid, CHARTS[name], w, h)
         rows[f"COLUMN-{cid}"] = coln
@@ -189,8 +189,8 @@ def build_layout():
     row_ids.append(r4)
     kids = []
     for cid, name, w, h in [
-        ("C-HEAT", "Тренировок по городам (7 дней), шт", 6, 60),
-        ("C-DIUR", "Тренировок по часам суток, шт", 6, 60),
+        ("C-HEAT", "Тренировок по городам (7 дней), шт", 6, 42),
+        ("C-DIUR", "Тренировок по часам суток, шт", 6, 42),
     ]:
         coln, cnodes = col(cid, CHARTS[name], w, h)
         rows[f"COLUMN-{cid}"] = coln
@@ -207,9 +207,9 @@ def build_layout():
     row_ids.append(r5)
     kids = []
     for cid, name, w, h in [
-        ("C-PIE", "Число тренировок по типам, шт", 4, 60),
-        ("C-ANOM", "Средняя дистанция по городам, км", 4, 60),
-        ("C-BOX", "Тренировок по платформе, шт", 4, 60),
+        ("C-PIE", "Число тренировок по типам, шт", 4, 42),
+        ("C-ANOM", "Средняя дистанция по городам, км", 4, 42),
+        ("C-BOX", "Тренировок по платформе, шт", 4, 42),
     ]:
         coln, cnodes = col(cid, CHARTS[name], w, h)
         rows[f"COLUMN-{cid}"] = coln
@@ -224,7 +224,7 @@ def build_layout():
 
     r6 = "ROW-TABLE"
     row_ids.append(r6)
-    c, cn = col("C-TABLE", CHARTS["Последние тренировки по устройствам"], 12, 65)
+    c, cn = col("C-TABLE", CHARTS["Последние тренировки по устройствам"], 12, 45)
     rows["COLUMN-C-TABLE"] = c
     charts.update(cn)
     rows[r6] = {

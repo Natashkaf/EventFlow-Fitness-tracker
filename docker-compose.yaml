@@ -1,15 +1,18 @@
+# Секреты и настройки — из файла .env рядом с этим compose
+# (шаблон: .env.example → cp .env.example .env).
+
 services:
   clickhouse:
     image: clickhouse/clickhouse-server:latest
     container_name: clickhouse
     ports:
-      - "8123:8123"
-      - "9000:9000"
+      - "127.0.0.1:${CLICKHOUSE_PORT:-8123}:8123"
+      - "127.0.0.1:${CLICKHOUSE_NATIVE_PORT:-9000}:9000"
     volumes:
       - clickhouse_data:/var/lib/clickhouse
     environment:
-      CLICKHOUSE_USER: default
-      CLICKHOUSE_PASSWORD: clickhouse
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-default}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Set CLICKHOUSE_PASSWORD in .env}
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8123/ping"]
       interval: 2s
@@ -21,13 +24,13 @@ services:
     image: postgres:16
     container_name: superset-postgres
     environment:
-      POSTGRES_DB: superset
-      POSTGRES_USER: superset
-      POSTGRES_PASSWORD: superset
+      POSTGRES_DB: ${POSTGRES_DB:-superset}
+      POSTGRES_USER: ${POSTGRES_USER:-superset}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
       - superset_postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U superset -d superset"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -49,22 +52,22 @@ services:
     environment:
       CLICKHOUSE_HOST: clickhouse
       CLICKHOUSE_PORT: "8123"
-      CLICKHOUSE_DATABASE: fitness
-      CLICKHOUSE_USER: default
-      CLICKHOUSE_PASSWORD: clickhouse
-      GENERATOR_SEED: "42"
-      GENERATOR_DEVICE_INSTANCES: "1200"
-      GENERATOR_ONLINE_PROBABILITY: "0.62"
-      GENERATOR_HISTORY_START: "2025-01-01"
+      CLICKHOUSE_DATABASE: ${CLICKHOUSE_DATABASE:-fitness}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-default}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Set CLICKHOUSE_PASSWORD in .env}
+      GENERATOR_SEED: ${GENERATOR_SEED:-42}
+      GENERATOR_DEVICE_INSTANCES: ${GENERATOR_DEVICE_INSTANCES:-1200}
+      GENERATOR_ONLINE_PROBABILITY: ${GENERATOR_ONLINE_PROBABILITY:-0.62}
+      GENERATOR_HISTORY_START: ${GENERATOR_HISTORY_START:-2025-01-01}
       # normal — без стартового burst (иначе после каждого restart снова «игла» на графиках).
       # Для демо нагрузки: GENERATOR_MODE=auto или burst.
-      GENERATOR_MODE: normal
-      GENERATOR_BURST_BATCH_SIZE: "5000"
-      GENERATOR_BURST_TARGET_RPM: "100000"
-      GENERATOR_BURST_DURATION_SECONDS: "60"
-      GENERATOR_BATCH_SIZE: "100"
-      GENERATOR_INTERVAL_SECONDS: "1.0"
-      GENERATOR_MAX_PER_STATION_RPS: "1.0"
+      GENERATOR_MODE: ${GENERATOR_MODE:-normal}
+      GENERATOR_BURST_BATCH_SIZE: ${GENERATOR_BURST_BATCH_SIZE:-5000}
+      GENERATOR_BURST_TARGET_RPM: ${GENERATOR_BURST_TARGET_RPM:-100000}
+      GENERATOR_BURST_DURATION_SECONDS: ${GENERATOR_BURST_DURATION_SECONDS:-60}
+      GENERATOR_BATCH_SIZE: ${GENERATOR_BATCH_SIZE:-100}
+      GENERATOR_INTERVAL_SECONDS: ${GENERATOR_INTERVAL_SECONDS:-1.0}
+      GENERATOR_MAX_PER_STATION_RPS: ${GENERATOR_MAX_PER_STATION_RPS:-1.0}
     command: ["python", "-m", "generator", "--repository", "clickhouse"]
 
   superset:
@@ -72,7 +75,7 @@ services:
     container_name: superset
     entrypoint: ["bash", "/app/superset-entrypoint.sh"]
     ports:
-      - "8088:8088"
+      - "127.0.0.1:${SUPERSET_PORT:-8088}:8088"
     depends_on:
       clickhouse:
         condition: service_healthy
@@ -81,18 +84,18 @@ services:
       redis:
         condition: service_healthy
     environment:
-      SUPERSET_SECRET_KEY: "REAL_TIME_ANALYTICS_PLATFORM_SUPERSET_SECRET"
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:?Set SUPERSET_SECRET_KEY in .env}
       SUPERSET_LOAD_EXAMPLES: "no"
       SUPERSET_PORT: "8088"
       SUPERSET_CONFIG_PATH: /app/pythonpath/superset_config.py
-      SQLALCHEMY_DATABASE_URI: postgresql+psycopg2://superset:superset@postgres:5432/superset
+      SQLALCHEMY_DATABASE_URI: postgresql+psycopg2://${POSTGRES_USER:-superset}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-superset}
       REDIS_HOST: redis
       REDIS_PORT: "6379"
-      SUPERSET_ADMIN_USER: admin
-      SUPERSET_ADMIN_PASSWORD: admin
-      SUPERSET_ADMIN_EMAIL: admin@example.com
-      SUPERSET_CLICKHOUSE_DB_NAME: EventFlow ClickHouse
-      SUPERSET_CLICKHOUSE_URI: clickhousedb://default:clickhouse@clickhouse:8123/fitness
+      SUPERSET_ADMIN_USER: ${SUPERSET_ADMIN_USER:-admin}
+      SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD:?Set SUPERSET_ADMIN_PASSWORD in .env}
+      SUPERSET_ADMIN_EMAIL: ${SUPERSET_ADMIN_EMAIL:-admin@example.com}
+      SUPERSET_CLICKHOUSE_DB_NAME: ${SUPERSET_CLICKHOUSE_DB_NAME:-EventFlow ClickHouse}
+      SUPERSET_CLICKHOUSE_URI: clickhousedb://${CLICKHOUSE_USER:-default}:${CLICKHOUSE_PASSWORD}@clickhouse:8123/${CLICKHOUSE_DATABASE:-fitness}
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8088/health || exit 1"]
       interval: 10s
@@ -112,13 +115,13 @@ services:
         condition: service_started
     environment:
       SUPERSET_BASE: http://superset:8088/api/v1
-      SUPERSET_ADMIN_USER: admin
-      SUPERSET_ADMIN_PASSWORD: admin
-      SUPERSET_CLICKHOUSE_DB_NAME: EventFlow ClickHouse
-      SUPERSET_CLICKHOUSE_URI: clickhousedb://default:clickhouse@clickhouse:8123/fitness
-      SUPERSET_CLICKHOUSE_SCHEMA: fitness
-      SUPERSET_WAIT_ATTEMPTS: "60"
-      SUPERSET_WAIT_SLEEP: "2"
+      SUPERSET_ADMIN_USER: ${SUPERSET_ADMIN_USER:-admin}
+      SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD:?Set SUPERSET_ADMIN_PASSWORD in .env}
+      SUPERSET_CLICKHOUSE_DB_NAME: ${SUPERSET_CLICKHOUSE_DB_NAME:-EventFlow ClickHouse}
+      SUPERSET_CLICKHOUSE_URI: clickhousedb://${CLICKHOUSE_USER:-default}:${CLICKHOUSE_PASSWORD}@clickhouse:8123/${CLICKHOUSE_DATABASE:-fitness}
+      SUPERSET_CLICKHOUSE_SCHEMA: ${SUPERSET_CLICKHOUSE_SCHEMA:-fitness}
+      SUPERSET_WAIT_ATTEMPTS: ${SUPERSET_WAIT_ATTEMPTS:-60}
+      SUPERSET_WAIT_SLEEP: ${SUPERSET_WAIT_SLEEP:-2}
     entrypoint: ["python3", "/app/bootstrap.py"]
     restart: "on-failure"
 
@@ -126,15 +129,15 @@ services:
     image: jupyter/scipy-notebook:python-3.11
     container_name: jupyter
     ports:
-      - "8888:8888"
+      - "127.0.0.1:${JUPYTER_PORT:-8888}:8888"
     environment:
       CLICKHOUSE_HOST: clickhouse
       CLICKHOUSE_PORT: "8123"
-      CLICKHOUSE_USER: default
-      CLICKHOUSE_PASSWORD: clickhouse
-      CLICKHOUSE_DATABASE: fitness
-      # Фиксированный токен (в UI: Password or token)
-      JUPYTER_TOKEN: fitness
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-default}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Set CLICKHOUSE_PASSWORD in .env}
+      CLICKHOUSE_DATABASE: ${CLICKHOUSE_DATABASE:-fitness}
+      # Токен UI Jupyter (Password or token)
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN:-fitness}
     volumes:
       - ./notebooks:/home/jovyan/work
     depends_on:
